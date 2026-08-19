@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bài Tập Từ Vựng - Ledger</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ledger: #16342a;
+    --ledger-deep: #0f241c;
+    --paper: #f4efe1;
+    --paper-soft: #ece4cf;
+    --ink: #1d2f2a;
+    --ink-soft: #4a5c53;
+    --gold: #c9a227;
+    --gold-soft: #e3c766;
+    --red-stamp: #8a3b2f;
+    --ok: #2f6b45;
+    --ok-soft: #e4f1e6;
+    --bad: #a13f31;
+    --bad-soft: #fbe6e1;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(ellipse at top, #1f4a3b 0%, var(--ledger) 55%, var(--ledger-deep) 100%);
+    padding:28px 14px 60px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .wrap{ width:100%; max-width:680px; }
+
+  header{ text-align:center; margin-bottom:16px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--gold-soft);
+  }
+  h1{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:28px;
+    color:var(--paper);
+    margin:6px 0 4px;
+  }
+  .subhead{
+    color:var(--paper-soft);
+    opacity:.75;
+    font-size:13.5px;
+    margin:0;
+  }
+
+  /* ── tabs ── */
+  .tab-nav{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:18px 0 18px;
+  }
+  .tab-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.03em;
+    color:var(--paper);
+    background:rgba(244,239,225,.08);
+    border:1.5px solid var(--gold);
+    padding:8px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .tab-btn:hover{ background:rgba(244,239,225,.16); }
+  .tab-btn.active{
+    background:linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color:var(--ledger-deep);
+    box-shadow:0 6px 16px rgba(201,162,39,.4);
+  }
+  .tab-content{ display:none; }
+  .tab-content.active{ display:block; }
+
+  /* ── word bank ── */
+  .bank-panel{
+    position:sticky;
+    top:10px;
+    z-index:50;
+    background:var(--paper);
+    border-radius:16px;
+    padding:16px 16px 14px;
+    box-shadow:0 16px 34px rgba(0,0,0,.35);
+    border:1.5px solid var(--gold);
+    margin-bottom:18px;
+  }
+  .bank-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--red-stamp);
+    text-align:center;
+    margin-bottom:10px;
+    opacity:.85;
+  }
+  .bank{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    justify-content:center;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--ink);
+    background:linear-gradient(180deg, #fff, var(--paper-soft));
+    border:1.5px solid var(--gold);
+    padding:7px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    user-select:none;
+    transition:transform .15s, box-shadow .15s, background .2s, opacity .2s;
+    box-shadow:0 2px 4px rgba(0,0,0,.12);
+  }
+  .chip:hover{ transform:translateY(-2px); box-shadow:0 6px 12px rgba(0,0,0,.18); }
+  .chip .spk{ font-size:12px; opacity:.6; }
+  .chip.selected{
+    background:linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color:#3a2a05;
+    border-color:var(--red-stamp);
+    transform:scale(1.06);
+    box-shadow:0 6px 14px rgba(201,162,39,.5);
+  }
+  .chip.used{
+    opacity:.32;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+    background:#d8d2bf;
+    border-color:#bbb397;
+  }
+
+  /* ── score ── */
+  .score-board{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .score-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ledger-deep);
+    background:var(--gold-soft);
+    border:1.5px solid var(--gold);
+    padding:8px 20px;
+    border-radius:999px;
+    box-shadow:0 6px 16px rgba(0,0,0,.25);
+  }
+  .score-pill b{ color:var(--red-stamp); font-size:16px; }
+  .reset-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--paper);
+    background:rgba(244,239,225,.1);
+    border:1px solid rgba(244,239,225,.35);
+    padding:8px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .reset-btn:hover{ background:rgba(244,239,225,.2); }
+  .hint-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--paper-soft);
+    opacity:.6;
+    text-align:center;
+    margin:-8px 0 14px;
+  }
+
+  /* ── sentence cards ── */
+  .sentence{
+    background:var(--paper);
+    border-radius:14px;
+    padding:18px 20px;
+    margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.28);
+    border-left:5px solid var(--gold);
+    position:relative;
+    transition:border-color .3s;
+    background-image:
+      repeating-linear-gradient(180deg, transparent, transparent 26px, rgba(29,47,42,.05) 27px);
+  }
+  .sentence.done{ border-left-color:var(--ok); }
+
+  .sentence-index{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--red-stamp);
+    font-weight:600;
+    margin-right:6px;
+  }
+  .sentence-text{
+    font-size:15.5px;
+    line-height:1.75;
+    color:var(--ink);
+  }
+  .pos-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    color:var(--red-stamp);
+    border:1px solid var(--red-stamp);
+    border-radius:999px;
+    padding:1px 7px;
+    margin-left:8px;
+    opacity:.8;
+    vertical-align:middle;
+  }
+
+  .drop-zone{
+    display:inline-block;
+    min-width:118px;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+    color:var(--ink-soft);
+    border-bottom:2.5px dashed var(--gold);
+    padding:2px 8px;
+    margin:0 3px;
+    border-radius:4px;
+    transition:all .2s;
+    cursor:pointer;
+    background:rgba(201,162,39,.08);
+  }
+  .drop-zone.hover{ background:rgba(201,162,39,.22); }
+  .drop-zone.correct{
+    color:var(--ok);
+    border-bottom-color:var(--ok);
+    background:var(--ok-soft);
+    cursor:pointer;
+  }
+  .drop-zone.wrong{
+    color:var(--bad);
+    border-bottom-color:var(--bad);
+    background:var(--bad-soft);
+    animation:shake .4s ease;
+  }
+
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-6px); }
+    75%{ transform:translateX(6px); }
+  }
+
+  .detail{
+    display:none;
+    margin-top:12px;
+    padding:13px 15px;
+    background:#fbf7ea;
+    border-left:3.5px solid var(--red-stamp);
+    border-radius:10px;
+    font-size:13.5px;
+    line-height:1.65;
+    animation:fadeSlide .4s ease;
+  }
+  .detail.show{ display:block; }
+  @keyframes fadeSlide{
+    0%{ opacity:0; transform:translateY(-6px); }
+    100%{ opacity:1; transform:translateY(0); }
+  }
+  .detail .row{ margin-top:3px; }
+  .detail .row:first-child{ margin-top:0; }
+  .detail .lbl{
+    font-weight:700;
+    color:var(--red-stamp);
+    display:inline-block;
+    min-width:78px;
+    font-size:12px;
+  }
+  .detail .ipa-v{
+    font-family:'IBM Plex Mono', monospace;
+    background:var(--paper-soft);
+    padding:1px 9px;
+    border-radius:10px;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .detail .mean{ color:var(--ok); font-weight:600; }
+  .detail .root-tag{ color:#6b4fa0; }
+  .detail .trans{
+    font-style:italic;
+    background:var(--paper-soft);
+    padding:3px 10px;
+    border-radius:8px;
+    display:inline-block;
+    color:var(--ink);
+  }
+
+  .toast-msg{
+    position:fixed;
+    bottom:26px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ledger-deep);
+    color:var(--paper);
+    padding:14px 30px;
+    border-radius:999px;
+    box-shadow:0 12px 34px rgba(0,0,0,.4);
+    font-family:'Playfair Display', serif;
+    font-weight:600;
+    font-size:16px;
+    border:1.5px solid var(--gold);
+    z-index:9999;
+    opacity:0;
+    transition:opacity .35s;
+    text-align:center;
+    max-width:90%;
+  }
+
+  @media (max-width:480px){
+    h1{ font-size:23px; }
+    .sentence-text{ font-size:14.5px; }
+    .drop-zone{ min-width:96px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Sổ tay từ vựng · Business &amp; Charity</div>
+    <h1>Bài Tập Điền Từ</h1>
+    <p class="subhead">Chạm vào từ để nghe phát âm &amp; chọn, rồi chạm vào chỗ trống phù hợp</p>
+  </header>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="tab1">Thẻ 1 · Từ gốc</button>
+    <button class="tab-btn" data-tab="tab2">Thẻ 2 · Danh từ &amp; Động từ</button>
+    <button class="tab-btn" data-tab="tab3">Thẻ 3 · Tính từ &amp; Trạng từ</button>
+  </div>
+
+  <div id="tab1" class="tab-content active">
+    <div class="bank-panel"><div class="bank-label">🪙 Ngân hàng từ vựng</div><div class="bank" id="bank-t1"></div></div>
+    <div class="score-board">
+      <div class="score-pill">⭐ Điểm: <b id="score-t1">0</b> / <span id="total-t1">10</span></div>
+      <div class="reset-btn" data-reset="t1">↻ Làm lại</div>
+    </div>
+    <div class="hint-note">🔊 Chạm vào một từ để nghe phát âm</div>
+    <div id="quiz-t1"></div>
+  </div>
+
+  <div id="tab2" class="tab-content">
+    <div class="bank-panel"><div class="bank-label">🪙 Ngân hàng từ vựng — Danh từ &amp; Động từ</div><div class="bank" id="bank-t2"></div></div>
+    <div class="score-board">
+      <div class="score-pill">⭐ Điểm: <b id="score-t2">0</b> / <span id="total-t2">9</span></div>
+      <div class="reset-btn" data-reset="t2">↻ Làm lại</div>
+    </div>
+    <div class="hint-note">🔊 Chạm vào một từ để nghe phát âm</div>
+    <div id="quiz-t2"></div>
+  </div>
+
+  <div id="tab3" class="tab-content">
+    <div class="bank-panel"><div class="bank-label">🪙 Ngân hàng từ vựng — Tính từ &amp; Trạng từ</div><div class="bank" id="bank-t3"></div></div>
+    <div class="score-board">
+      <div class="score-pill">⭐ Điểm: <b id="score-t3">0</b> / <span id="total-t3">9</span></div>
+      <div class="reset-btn" data-reset="t3">↻ Làm lại</div>
+    </div>
+    <div class="hint-note">🔊 Chạm vào một từ để nghe phát âm</div>
+    <div id="quiz-t3"></div>
+  </div>
+</div>
+
+<audio id="snd-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+<audio id="snd-wrong" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+<audio id="snd-win" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA — Thẻ 1: từ gốc như đã cho
+// ═══════════════════════════════════════════════
+const dataT1 = [
+  { word:"Entrepreneur", pos:"n", ipa:"/ˌɒn.trə.prəˈnɜːr/",
+    meaning:"doanh nhân, người khởi nghiệp", root:"từ gốc: entrepreneur",
+    sentence:"As a young [___], she launched three startups before turning 30.",
+    trans:"Là một doanh nhân trẻ, cô ấy đã khởi nghiệp ba công ty trước tuổi 30." },
+  { word:"Wealthy", pos:"adj", ipa:"/ˈwelθi/",
+    meaning:"giàu có", root:"từ gốc: wealthy",
+    sentence:"The charity gala attracted many [___] donors from across the city.",
+    trans:"Buổi tiệc từ thiện đã thu hút nhiều nhà tài trợ giàu có từ khắp thành phố." },
+  { word:"Career", pos:"n", ipa:"/kəˈrɪər/",
+    meaning:"sự nghiệp", root:"từ gốc: career",
+    sentence:"He decided to pursue a [___] in finance after graduating.",
+    trans:"Anh ấy quyết định theo đuổi sự nghiệp trong lĩnh vực tài chính sau khi tốt nghiệp." },
+  { word:"Owner", pos:"n", ipa:"/ˈəʊnər/",
+    meaning:"chủ sở hữu", root:"từ gốc: owner",
+    sentence:"The [___] of the small bakery works there every single day.",
+    trans:"Chủ sở hữu của tiệm bánh nhỏ làm việc ở đó mỗi ngày." },
+  { word:"Generous", pos:"adj", ipa:"/ˈdʒenərəs/",
+    meaning:"hào phóng, rộng lượng", root:"từ gốc: generous",
+    sentence:"It was very [___] of him to give away half of his salary.",
+    trans:"Anh ấy đã rất hào phóng khi cho đi một nửa lương của mình." },
+  { word:"Contribution", pos:"n", ipa:"/ˌkɒntrɪˈbjuːʃən/",
+    meaning:"sự đóng góp", root:"từ gốc: contribution",
+    sentence:"Every small [___] helps the organization reach its goal.",
+    trans:"Mỗi đóng góp nhỏ đều giúp tổ chức đạt được mục tiêu." },
+  { word:"Estimate", pos:"v", ipa:"/ˈestɪmeɪt/",
+    meaning:"ước tính", root:"từ gốc: estimate",
+    sentence:"Experts [___] that the project will take two years to complete.",
+    trans:"Các chuyên gia ước tính rằng dự án sẽ mất hai năm để hoàn thành." },
+  { word:"Donate", pos:"v", ipa:"/dəʊˈneɪt/",
+    meaning:"quyên góp, tặng", root:"từ gốc: donate",
+    sentence:"Many companies [___] a portion of their profits to local schools.",
+    trans:"Nhiều công ty quyên góp một phần lợi nhuận của họ cho các trường học địa phương." },
+  { word:"Charity", pos:"n", ipa:"/ˈtʃærəti/",
+    meaning:"tổ chức từ thiện", root:"từ gốc: charity",
+    sentence:"She volunteers for a [___] that supports homeless children.",
+    trans:"Cô ấy làm tình nguyện cho một tổ chức từ thiện hỗ trợ trẻ em vô gia cư." },
+  { word:"Division", pos:"n", ipa:"/dɪˈvɪʒən/",
+    meaning:"bộ phận, sự phân chia", root:"từ gốc: division",
+    sentence:"He was promoted to head of the sales [___] last month.",
+    trans:"Anh ấy được thăng chức làm trưởng bộ phận bán hàng vào tháng trước." }
+];
+
+// ═══════════════════════════════════════════════
+// DATA — Thẻ 2: Danh từ & Động từ liên quan
+// ═══════════════════════════════════════════════
+const dataT2 = [
+  { word:"Entrepreneurship", pos:"n", ipa:"/ˌɒn.trə.prəˈnɜː.ʃɪp/",
+    meaning:"tinh thần / hoạt động khởi nghiệp", root:"cùng họ với: entrepreneur",
+    sentence:"The university offers a course in [___] for students who want to start their own business.",
+    trans:"Trường đại học có một khóa học về khởi nghiệp kinh doanh dành cho sinh viên muốn tự mở công ty riêng." },
+  { word:"Wealth", pos:"n", ipa:"/welθ/",
+    meaning:"của cải, sự giàu có", root:"cùng họ với: wealthy",
+    sentence:"The country's [___] comes mainly from its natural resources.",
+    trans:"Của cải của quốc gia này chủ yếu đến từ tài nguyên thiên nhiên." },
+  { word:"Own", pos:"v", ipa:"/əʊn/",
+    meaning:"sở hữu", root:"cùng họ với: owner",
+    sentence:"Most families in this village [___] their houses rather than renting them.",
+    trans:"Hầu hết các gia đình trong làng này sở hữu nhà của mình thay vì thuê." },
+  { word:"Generosity", pos:"n", ipa:"/ˌdʒenəˈrɒsəti/",
+    meaning:"lòng hào phóng", root:"cùng họ với: generous",
+    sentence:"Her [___] inspired everyone in the office to donate as well.",
+    trans:"Lòng hào phóng của cô ấy đã truyền cảm hứng cho mọi người trong văn phòng cùng quyên góp." },
+  { word:"Contribute", pos:"v", ipa:"/kənˈtrɪbjuːt/",
+    meaning:"đóng góp", root:"cùng họ với: contribution",
+    sentence:"All employees are encouraged to [___] ideas during the meeting.",
+    trans:"Tất cả nhân viên được khuyến khích đóng góp ý tưởng trong cuộc họp." },
+  { word:"Estimation", pos:"n", ipa:"/ˌestɪˈmeɪʃən/",
+    meaning:"sự đánh giá, ước lượng", root:"cùng họ với: estimate",
+    sentence:"In my [___], the report is one of the best I have ever read.",
+    trans:"Theo đánh giá của tôi, bản báo cáo này là một trong những bản hay nhất tôi từng đọc." },
+  { word:"Donation", pos:"n", ipa:"/dəʊˈneɪʃən/",
+    meaning:"sự quyên góp", root:"cùng họ với: donate",
+    sentence:"The hospital received a generous [___] from an anonymous supporter.",
+    trans:"Bệnh viện đã nhận được một khoản quyên góp hào phóng từ một nhà hảo tâm giấu tên." },
+  { word:"Charity", pos:"n", ipa:"/ˈtʃærəti/",
+    meaning:"lòng nhân ái, lòng từ bi", root:"nghĩa khác của: charity",
+    sentence:"He forgave his neighbor out of pure [___].",
+    trans:"Anh ấy tha thứ cho người hàng xóm của mình hoàn toàn vì lòng nhân ái." },
+  { word:"Divide", pos:"v", ipa:"/dɪˈvaɪd/",
+    meaning:"chia, phân chia", root:"cùng họ với: division",
+    sentence:"The teacher asked the class to [___] into small groups.",
+    trans:"Giáo viên yêu cầu cả lớp chia thành các nhóm nhỏ." }
+];
+
+// ═══════════════════════════════════════════════
+// DATA — Thẻ 3: Tính từ & Trạng từ liên quan
+// ═══════════════════════════════════════════════
+const dataT3 = [
+  { word:"Entrepreneurial", pos:"adj", ipa:"/ˌɒn.trə.prəˈnɜː.riəl/",
+    meaning:"có tinh thần kinh doanh, thuộc về khởi nghiệp", root:"cùng họ với: entrepreneur",
+    sentence:"She has always had an [___] spirit, even as a child.",
+    trans:"Cô ấy luôn có tinh thần kinh doanh, ngay từ khi còn nhỏ." },
+  { word:"Donated", pos:"adj", ipa:"/dəʊˈneɪtɪd/",
+    meaning:"được quyên góp, được tặng", root:"cùng họ với: donate",
+    sentence:"The [___] clothes were sorted and given to families in need.",
+    trans:"Những bộ quần áo được quyên góp đã được phân loại và trao cho những gia đình khó khăn." },
+  { word:"Career-oriented", pos:"adj", ipa:"/kəˈrɪər ˈɔːrientɪd/",
+    meaning:"chú trọng sự nghiệp, hướng đến sự nghiệp", root:"cùng họ với: career",
+    sentence:"He is such a [___] person that he rarely takes a day off.",
+    trans:"Anh ấy là người quá chú trọng sự nghiệp đến mức hiếm khi nghỉ ngày nào." },
+  { word:"Owned", pos:"adj", ipa:"/əʊnd/",
+    meaning:"được sở hữu (bởi)", root:"cùng họ với: own",
+    sentence:"This is a family-[___] business that has been running for three generations.",
+    trans:"Đây là một doanh nghiệp gia đình đã hoạt động qua ba thế hệ." },
+  { word:"Generously", pos:"adv", ipa:"/ˈdʒenərəsli/",
+    meaning:"một cách hào phóng", root:"cùng họ với: generosity",
+    sentence:"He [___] offered to pay for everyone's dinner.",
+    trans:"Anh ấy đã hào phóng đề nghị trả tiền bữa tối cho tất cả mọi người." },
+  { word:"Contributory", pos:"adj", ipa:"/kənˈtrɪbjʊtəri/",
+    meaning:"có tính đóng góp, góp phần gây ra", root:"cùng họ với: contribute",
+    sentence:"Stress is often a [___] factor in heart disease.",
+    trans:"Căng thẳng thường là một yếu tố góp phần gây ra bệnh tim." },
+  { word:"Estimated", pos:"adj", ipa:"/ˈestɪmeɪtɪd/",
+    meaning:"được ước tính", root:"cùng họ với: estimation",
+    sentence:"The [___] cost of the new bridge is $2 million.",
+    trans:"Chi phí ước tính của cây cầu mới là 2 triệu đô la." },
+  { word:"Charitable", pos:"adj", ipa:"/ˈtʃærɪtəbl/",
+    meaning:"từ thiện, nhân đức", root:"cùng họ với: charity",
+    sentence:"The company is well known for its [___] activities in the community.",
+    trans:"Công ty này nổi tiếng với các hoạt động từ thiện trong cộng đồng." },
+  { word:"Divisive", pos:"adj", ipa:"/dɪˈvaɪsɪv/",
+    meaning:"gây chia rẽ", root:"cùng họ với: divide",
+    sentence:"The new policy proved to be highly [___] among staff members.",
+    trans:"Chính sách mới tỏ ra gây chia rẽ sâu sắc trong đội ngũ nhân viên." }
+];
+
+const POS_LABEL = { n:'DANH TỪ', v:'ĐỘNG TỪ', adj:'TÍNH TỪ', adv:'TRẠNG TỪ' };
+
+// ── voice ──
+function speak(word){
+  if(!('speechSynthesis' in window)) return;
+  const plain = word.replace(/-/g, ' ');
+  const u = new SpeechSynthesisUtterance(plain);
+  u.lang = 'en-US';
+  u.rate = 0.88;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+const sndCorrect = document.getElementById('snd-correct');
+const sndWrong = document.getElementById('snd-wrong');
+const sndWin = document.getElementById('snd-win');
+function play(a){ try{ a.currentTime=0; a.play(); }catch(e){} }
+
+function showToast(msg){
+  const old = document.querySelector('.toast-msg');
+  if(old) old.remove();
+  const div = document.createElement('div');
+  div.className = 'toast-msg';
+  div.textContent = msg;
+  document.body.appendChild(div);
+  requestAnimationFrame(() => div.style.opacity = '1');
+  setTimeout(() => {
+    div.style.opacity = '0';
+    setTimeout(() => div.remove(), 400);
+  }, 4000);
+}
+
+// ── build one exercise instance ──
+function initExercise(data, key){
+  const bankEl = document.getElementById('bank-' + key);
+  const quizEl = document.getElementById('quiz-' + key);
+  const scoreEl = document.getElementById('score-' + key);
+  const total = data.length;
+  document.getElementById('total-' + key).textContent = total;
+
+  let score = 0, finished = 0, selectedWord = null, selectedChip = null;
+
+  const shuffled = [...data].sort(() => Math.random() - 0.5);
+  shuffled.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.dataset.word = item.word;
+    chip.id = 'chip-' + key + '-' + item.word;
+    chip.innerHTML = `<span class="spk">🔊</span><span>${item.word}</span>`;
+    chip.addEventListener('click', () => {
+      speak(item.word);
+      selectChip(chip, item.word);
+    });
+    bankEl.appendChild(chip);
+  });
+
+  function selectChip(chip, word){
+    if(chip.classList.contains('used')) return;
+    if(selectedChip === chip){
+      chip.classList.remove('selected');
+      selectedChip = null; selectedWord = null;
+      return;
+    }
+    if(selectedChip) selectedChip.classList.remove('selected');
+    selectedChip = chip; selectedWord = word;
+    chip.classList.add('selected');
+  }
+
+  data.forEach((item, idx) => {
+    const parts = item.sentence.split('[___]');
+    const div = document.createElement('div');
+    div.className = 'sentence';
+    div.dataset.index = idx;
+
+    const textWrap = document.createElement('div');
+    textWrap.className = 'sentence-text';
+
+    const numSpan = document.createElement('span');
+    numSpan.className = 'sentence-index';
+    numSpan.textContent = (idx+1) + '.';
+    textWrap.appendChild(numSpan);
+    textWrap.appendChild(document.createTextNode(parts[0] + ' '));
+
+    const zone = document.createElement('span');
+    zone.className = 'drop-zone';
+    zone.textContent = '· · · · · ·';
+    zone.dataset.answer = item.word;
+    zone.addEventListener('click', () => handleDrop(zone, idx));
+    textWrap.appendChild(zone);
+
+    textWrap.appendChild(document.createTextNode(' ' + parts[1]));
+
+    const tag = document.createElement('span');
+    tag.className = 'pos-tag';
+    tag.textContent = POS_LABEL[item.pos] || item.pos.toUpperCase();
+    textWrap.appendChild(tag);
+
+    div.appendChild(textWrap);
+
+    const detail = document.createElement('div');
+    detail.className = 'detail';
+    detail.id = 'detail-' + key + '-' + idx;
+    detail.innerHTML = `
+      <div class="row"><span class="lbl">🔊 IPA:</span> <span class="ipa-v" id="ipa-${key}-${idx}">${item.ipa}</span></div>
+      <div class="row"><span class="lbl">📖 Nghĩa:</span> <span class="mean">${item.meaning}</span></div>
+      <div class="row"><span class="lbl">🌳 Họ từ:</span> <span class="root-tag">${item.root}</span></div>
+      <div class="row"><span class="lbl">🌐 Dịch câu:</span> <span class="trans">${item.trans}</span></div>
+    `;
+    div.appendChild(detail);
+    quizEl.appendChild(div);
+
+    detail.querySelector('.ipa-v').addEventListener('click', () => speak(item.word));
+  });
+
+  function handleDrop(zone, idx){
+    const correct = zone.dataset.answer;
+    if(zone.classList.contains('correct')){
+      speak(correct);
+      return;
+    }
+    if(!selectedWord){
+      zone.classList.add('hover');
+      setTimeout(() => zone.classList.remove('hover'), 250);
+      return;
+    }
+    const chip = selectedChip;
+    const word = selectedWord;
+
+    if(word === correct){
+      zone.textContent = word;
+      zone.className = 'drop-zone correct';
+      chip.classList.remove('selected');
+      chip.classList.add('used');
+      play(sndCorrect);
+      document.getElementById('detail-' + key + '-' + idx).classList.add('show');
+      zone.closest('.sentence').classList.add('done');
+      score++; finished++;
+      scoreEl.textContent = score;
+      if(finished === total){
+        setTimeout(() => {
+          play(sndWin);
+          showToast('🎉 Xuất sắc! Bạn đã hoàn thành thẻ này!');
+        }, 400);
+      }
+    } else {
+      zone.textContent = word;
+      zone.classList.add('wrong');
+      play(sndWrong);
+      setTimeout(() => {
+        zone.classList.remove('wrong');
+        zone.textContent = '· · · · · ·';
+      }, 800);
+    }
+    selectedChip = null; selectedWord = null;
+  }
+
+  document.querySelector(`[data-reset="${key}"]`).addEventListener('click', () => {
+    bankEl.innerHTML = ''; quizEl.innerHTML = '';
+    score = 0; finished = 0; selectedWord = null; selectedChip = null;
+    scoreEl.textContent = '0';
+    initExercise(data, key);
+  });
+}
+
+initExercise(dataT1, 't1');
+initExercise(dataT2, 't2');
+initExercise(dataT3, 't3');
+
+// ── tabs ──
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById(this.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
